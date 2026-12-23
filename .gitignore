@@ -1,0 +1,8 @@
+.venv/
+**/__pycache__/
+**/*.py[cod]
+**/offload_cache/
+Files/
+siddha_finetune/data/
+siddha_finetune/outputs/
+siddha_finetune/results/
