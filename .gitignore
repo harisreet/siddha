@@ -2,6 +2,9 @@
 **/__pycache__/
 **/*.py[cod]
 **/offload_cache/
+**/node_modules/
+frontend/dist/
+**/.env
 Files/
 siddha_finetune/data/
 siddha_finetune/outputs/
