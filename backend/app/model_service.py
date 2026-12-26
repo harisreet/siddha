@@ -81,7 +81,7 @@ def load_model() -> None:
 
             _client = Client(
                 config.HF_SPACE_ID,
-                hf_token=config.HF_TOKEN,
+                token=config.HF_TOKEN,
             )
 
             _client_error = None
