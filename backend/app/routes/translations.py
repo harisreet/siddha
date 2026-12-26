@@ -49,12 +49,13 @@ def _serialize_doc(doc: dict[str, Any], *, saved_to_db: bool = True, db_error: s
 async def get_status() -> StatusResponse:
     db_connected = await db_manager.ensure_connected()
     total = await db_manager.count_translations() if db_connected else None
+
     return StatusResponse(
-        adapter_ready=model_service.is_adapter_ready(),
+        adapter_ready=bool(config.HF_SPACE_ID and config.HF_TOKEN),
         model_loaded=model_service.is_model_loaded(),
-        cuda_available=model_service.cuda_available(),
+        cuda_available=False,
         model_name=config.MODEL_NAME,
-        adapter_dir=str(config.ADAPTER_DIR),
+        adapter_dir=config.HF_SPACE_ID,
         error=model_service.get_model_error(),
         db_connected=db_connected,
         db_name=config.MONGO_DB_NAME,
@@ -88,7 +89,7 @@ async def translate(payload: TranslateRequest) -> TranslationRecord:
         "english": output["english"],
         "raw": output["raw"],
         "model_name": config.MODEL_NAME,
-        "adapter_path": str(config.ADAPTER_DIR),
+        "adapter_path": config.HF_SPACE_ID,
         "latency_ms": output["latency_ms"],
         "created_at": datetime.now(timezone.utc),
     }
@@ -100,13 +101,16 @@ async def translate(payload: TranslateRequest) -> TranslationRecord:
             english=output["english"],
             raw=output["raw"],
             model_name=config.MODEL_NAME,
-            adapter_path=str(config.ADAPTER_DIR),
+            adapter_path=config.HF_SPACE_ID,
             latency_ms=output["latency_ms"],
         )
         saved_to_db = True
     except Exception as exc:
-        db_error = str(exc)
-        logger.warning("Translation generated but could not be saved to MongoDB: %s", exc)
+        logger.exception("Translation failed")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Hugging Face inference failed: {exc}",
+        ) from exc
 
     return _serialize_doc(doc, saved_to_db=saved_to_db, db_error=db_error)
 

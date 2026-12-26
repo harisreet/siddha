@@ -14,6 +14,13 @@ DEFAULT_ADAPTER_DIR = REPO_ROOT / "siddha_finetune" / "outputs" / "siddha-tamil-
 DEFAULT_TEST_FILE = REPO_ROOT / "siddha_finetune" / "data" / "test.jsonl"
 
 MODEL_NAME: str = os.getenv("MODEL_NAME", "Timegravity/tamil-lm-2b-instruct")
+# Hugging Face Space configuration
+HF_SPACE_ID: str = os.getenv(
+    "HF_SPACE_ID",
+    "harisreet/siddha-deploy"
+)
+HF_TOKEN: str | None = os.getenv("HF_TOKEN")
+HF_API_NAME: str = "/generate_meaning"
 ADAPTER_DIR: Path = Path(os.getenv("ADAPTER_DIR", str(DEFAULT_ADAPTER_DIR)))
 TEST_FILE: Path = Path(os.getenv("TEST_FILE", str(DEFAULT_TEST_FILE)))
 MAX_NEW_TOKENS: int = int(os.getenv("MAX_NEW_TOKENS", "256"))
